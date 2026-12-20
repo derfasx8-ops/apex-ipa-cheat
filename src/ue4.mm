@@ -10,6 +10,7 @@
 // ============================================================================
 // OFFSETS — localizados en AClient v1.3.672.547 (arm64, vaddr base 0x100000000)
 // ============================================================================
+namespace UE4 {
 namespace {
 
 // Direcciones virtuales ESTATICAS dentro de la imagen (se les suma el slide).
@@ -142,7 +143,7 @@ static bool DetectNamePoolBlocks() {
 static uintptr_t g_objObjects = 0;   // TUObjectArray*
 static int       g_numElements = 0;
 static int       g_numChunks   = 0;
-static uintptr_t** g_chunks    = nullptr;
+static uintptr_t* g_chunks     = nullptr; // FUObjectItem** chunks
 
 static bool ValidateObjectArray(uintptr_t tu) {
     uintptr_t objs = Ptr(tu + OFF_TU_Objects);
@@ -167,7 +168,7 @@ static bool DetectObjectArray() {
         uintptr_t tu = gua + off;
         if (ValidateObjectArray(tu)) {
             g_objObjects = tu;
-            g_chunks    = reinterpret_cast<uintptr_t**>(Ptr(tu + OFF_TU_Objects));
+            g_chunks    = reinterpret_cast<uintptr_t*>(Ptr(tu + OFF_TU_Objects));
             g_numElements = I32(tu + OFF_TU_NumElem);
             g_numChunks   = I32(tu + OFF_TU_NumChunks);
             return true;
@@ -409,6 +410,8 @@ static void UpdateLocalContext() {
 // ---------------------------------------------------------------------------
 // API publica
 // ---------------------------------------------------------------------------
+} // namespace (anon)
+
 bool Initialize() {
     if (g_slide == 0) {
         g_slide = _dyld_get_image_vmaddr_slide(0);
