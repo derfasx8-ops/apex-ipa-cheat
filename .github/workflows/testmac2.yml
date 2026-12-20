@@ -1,0 +1,7 @@
+name: testmac2
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: macos-latest
+    steps:
+      - run: echo hola
